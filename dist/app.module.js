@@ -10,9 +10,13 @@ exports.AppModule = void 0;
 const common_1 = require("@nestjs/common");
 const config_1 = require("@nestjs/config");
 const app_controller_1 = require("./app.controller");
+const app_service_1 = require("./app.service");
 const database_module_1 = require("./config/database/database.module");
 const cliente_module_1 = require("./modules/cliente/cliente.module");
 const animal_module_1 = require("./modules/animal/animal.module");
+const servico_module_1 = require("./modules/servico/servico.module");
+const categoria_module_1 = require("./modules/categoria/categoria.module");
+const produto_module_1 = require("./modules/produto/produto.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -23,8 +27,12 @@ exports.AppModule = AppModule = __decorate([
             database_module_1.DatabaseModule,
             cliente_module_1.ClienteModule,
             animal_module_1.AnimalModule,
+            servico_module_1.ServicoModule,
+            categoria_module_1.CategoriaModule,
+            produto_module_1.ProdutoModule,
         ],
         controllers: [app_controller_1.AppController],
+        providers: [app_service_1.AppService],
     })
 ], AppModule);
 //# sourceMappingURL=app.module.js.map

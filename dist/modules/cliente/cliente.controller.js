@@ -16,29 +16,41 @@ exports.ClienteController = void 0;
 const common_1 = require("@nestjs/common");
 const cliente_service_1 = require("./cliente.service");
 const create_cliente_dto_1 = require("./dtos/create-cliente.dto");
+const nest_validation_view_1 = require("nest-validation-view");
 let ClienteController = class ClienteController {
     clienteService;
     constructor(clienteService) {
         this.clienteService = clienteService;
     }
-    async listar() {
-        const clientes = await this.clienteService.findAll();
-        return { titulo: 'Clientes', clientes };
+    async getAll() {
+        let clientes = await this.clienteService.findAll();
+        return { listaClientes: clientes };
     }
-    novo() {
-        return { titulo: 'Cadastrar cliente', cliente: {}, erro: null };
+    async formularioNovo() {
+        return {};
     }
-    async cadastrar(dados, resposta) {
-        if (await this.clienteService.findByCpf(dados.cpf.trim())) {
-            resposta.status(409).render('cliente/formulario', {
-                titulo: 'Cadastrar cliente',
-                cliente: dados,
-                erro: 'Esse CPF já está cadastrado.',
-            });
-            return;
-        }
+    async formularioNovoSalvar(dados) {
         await this.clienteService.create(dados);
-        resposta.redirect('/clientes');
+    }
+    async formularioAtualizacao(id) {
+        const cliente = await this.clienteService.findOne(id);
+        if (!cliente) {
+            throw new common_1.NotFoundException('Cliente não encontrado');
+        }
+        return { cliente };
+    }
+    async formularioAtualizacaoSalvar(id, dados) {
+        await this.clienteService.update(id, dados);
+    }
+    async confirmarExclusao(id) {
+        const cliente = await this.clienteService.findOne(id);
+        if (!cliente) {
+            throw new common_1.NotFoundException('Cliente não encontrado');
+        }
+        return { cliente, possuiAnimais: await this.clienteService.possuiAnimais(id) };
+    }
+    async excluir(id) {
+        await this.clienteService.remove(id);
     }
 };
 exports.ClienteController = ClienteController;
@@ -48,22 +60,68 @@ __decorate([
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", Promise)
-], ClienteController.prototype, "listar", null);
+], ClienteController.prototype, "getAll", null);
 __decorate([
     (0, common_1.Get)('novo'),
     (0, common_1.Render)('cliente/formulario'),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
-    __metadata("design:returntype", Object)
-], ClienteController.prototype, "novo", null);
+    __metadata("design:returntype", Promise)
+], ClienteController.prototype, "formularioNovo", null);
 __decorate([
     (0, common_1.Post)('novo'),
+    (0, common_1.Redirect)('/clientes'),
+    (0, nest_validation_view_1.ValidationView)('cliente/formulario', ({ request, errors }) => {
+        return {
+            cliente: request.body,
+            errors
+        };
+    }),
     __param(0, (0, common_1.Body)()),
-    __param(1, (0, common_1.Res)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [create_cliente_dto_1.CreateClienteDto, Object]),
+    __metadata("design:paramtypes", [create_cliente_dto_1.CreateClienteDto]),
     __metadata("design:returntype", Promise)
-], ClienteController.prototype, "cadastrar", null);
+], ClienteController.prototype, "formularioNovoSalvar", null);
+__decorate([
+    (0, common_1.Get)(':id/atualizacao'),
+    (0, common_1.Render)('cliente/formulario'),
+    __param(0, (0, common_1.Param)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", Promise)
+], ClienteController.prototype, "formularioAtualizacao", null);
+__decorate([
+    (0, common_1.Post)(':id/atualizacao'),
+    (0, common_1.Redirect)('/clientes'),
+    (0, nest_validation_view_1.ValidationView)('cliente/formulario', ({ request, errors }) => {
+        const { params, body } = request;
+        return {
+            cliente: { ...body, clienteID: params.id },
+            errors
+        };
+    }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, create_cliente_dto_1.CreateClienteDto]),
+    __metadata("design:returntype", Promise)
+], ClienteController.prototype, "formularioAtualizacaoSalvar", null);
+__decorate([
+    (0, common_1.Get)(':id/exclusao'),
+    (0, common_1.Render)('cliente/exclusao'),
+    __param(0, (0, common_1.Param)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", Promise)
+], ClienteController.prototype, "confirmarExclusao", null);
+__decorate([
+    (0, common_1.Post)(':id/exclusao'),
+    (0, common_1.Redirect)('/clientes'),
+    __param(0, (0, common_1.Param)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", Promise)
+], ClienteController.prototype, "excluir", null);
 exports.ClienteController = ClienteController = __decorate([
     (0, common_1.Controller)('clientes'),
     __metadata("design:paramtypes", [cliente_service_1.ClienteService])

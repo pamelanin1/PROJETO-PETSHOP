@@ -4,7 +4,7 @@ import { Cliente } from '../cliente/cliente.entity';
 
 @Entity('animal')
 export class Animal extends BaseEntity {
-  @PrimaryGeneratedColumn()
+  @PrimaryGeneratedColumn({ name: 'animalID' })
   id!: number;
 
   @Column({ type: 'varchar', length: 100 })
@@ -26,13 +26,13 @@ export class Animal extends BaseEntity {
   idade!: number;
 
   
-  @Column({ type: 'int', name: 'FK_clienteID', nullable: true })
-  FK_clienteID!: number | null;
+  @Column({ type: 'int', name: 'FK_clienteID', nullable: false })
+  FK_clienteID!: number;
 
   @ManyToOne(() => Cliente, (cliente) => cliente.animais, {
-    nullable: true,
-    onDelete: 'SET NULL',
+    nullable: false,
+    onDelete: 'RESTRICT',
   })
   @JoinColumn({ name: 'FK_clienteID', referencedColumnName: 'clienteID' })
-  cliente!: Cliente | null;
+  cliente!: Cliente;
 }

@@ -1,46 +1,82 @@
-import { Body, Controller, Get, NotFoundException, Post, Render, Res } from '@nestjs/common';
-import type { Response } from 'express';
+import { Body, Controller, Get, NotFoundException, Param, Post, Redirect, Render } from '@nestjs/common';
 import { AnimalService } from './animal.service';
-import { ClienteService } from '../cliente/cliente.service';
 import { CreateAnimalDto } from './dtos/create-animal.dto';
+import { ValidationView } from 'nest-validation-view';
 
 @Controller('animais')
 export class AnimalController {
-  constructor(
-    private readonly animalService: AnimalService,
-    private readonly clienteService: ClienteService,
-  ) {}
 
-  @Get()
-  @Render('animal/index')
-  async listar(): Promise<object> {
-    const animais = await this.animalService.findAll();
-    return { titulo: 'Animais', animais };
-  }
+    constructor(private readonly animalService: AnimalService) {}
 
-  @Get('novo')
-  @Render('animal/formulario')
-  async novo(): Promise<object> {
-    const clientes = await this.clienteService.findAllByName();
-    return { titulo: 'Cadastrar animal', animal: {}, clientes, erro: null };
-  }
+    @Get()
+    @Render('animal/index')
+    async getAll(): Promise<object> {
+        let animais = await this.animalService.findAll(); 
 
-  @Post('novo')
-  async cadastrar(@Body() dados: CreateAnimalDto, @Res() resposta: Response): Promise<void> {
-    try {
-      await this.animalService.create(dados);
-      resposta.redirect('/animais');
-    } catch (erro) {
-      if (erro instanceof NotFoundException) {
-        resposta.status(400).render('animal/formulario', {
-          titulo: 'Cadastrar animal',
-          animal: dados,
-          clientes: await this.clienteService.findAllByName(),
-          erro: 'O dono selecionado não foi encontrado. Cadastre ou selecione outro cliente.',
-        });
-        return;
-      }
-      throw erro;
+        return { listaAnimais: animais }
     }
-  }
+
+    @Get('novo')
+    @Render('animal/formulario')
+    async formularioNovo(): Promise<object> {
+        return {};
+    }
+
+    @Post('novo')
+    @Redirect('/animais')
+    @ValidationView('animal/formulario', ({ request, errors }) => {
+        return {
+            animal: request.body, 
+            errors
+        };
+    })
+    async formularioNovoSalvar(@Body() dados: CreateAnimalDto): Promise<void> {
+        await this.animalService.create(dados);
+    }
+
+    @Get(':id/atualizacao')
+    @Render('animal/formulario')
+    async formularioAtualizacao(@Param('id') id: number): Promise<object> {
+
+        const animal = await this.animalService.findOne(id);
+
+        if(!animal) {
+            throw new NotFoundException('Animal não encontrado');
+        }
+
+        return { animal };
+    }
+
+    @Post(':id/atualizacao')
+    @Redirect('/animais')
+    @ValidationView('animal/formulario', ({ request, errors }) => {
+
+        const { params, body } = request;
+
+        return {
+            animal: { ...body, id: params.id}, 
+            errors
+        };
+    })
+    async formularioAtualizacaoSalvar(@Param('id') id: number, @Body() dados: CreateAnimalDto): Promise<void> {
+        await this.animalService.update(id, dados);
+    }
+
+    @Get(':id/exclusao')
+    @Render('animal/exclusao')
+    async confirmarExclusao(@Param('id') id: number): Promise<object> {
+        const animal = await this.animalService.findOne(id);
+
+        if(!animal) {
+            throw new NotFoundException('Animal não encontrado');
+        }
+
+        return { animal }
+    }
+
+    @Post(':id/exclusao')
+    @Redirect('/animais')
+    async excluir(@Param('id') id: number): Promise<void> {
+        await this.animalService.remove(id);
+    }
 }

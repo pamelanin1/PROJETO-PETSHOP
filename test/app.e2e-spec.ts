@@ -1,31 +1,35 @@
-import { Test } from '@nestjs/testing';
+import { Test, TestingModule } from '@nestjs/testing';
 import { NestExpressApplication } from '@nestjs/platform-express';
-import { join } from 'node:path';
-import expressEjsLayouts from 'express-ejs-layouts';
 import request from 'supertest';
-import { AppController } from '../src/app.controller';
+import expressEjsLayouts from 'express-ejs-layouts';
+import { join } from 'node:path';
+import { AppModule } from './../src/app.module';
+import { DATABASE_SOURCE } from './../src/config/constants/database-source';
 
-describe('Página inicial (e2e)', () => {
+describe('AppController (e2e)', () => {
   let app: NestExpressApplication;
 
-  beforeAll(async () => {
-    const modulo = await Test.createTestingModule({
-      controllers: [AppController],
-    }).compile();
-    app = modulo.createNestApplication<NestExpressApplication>();
-    app.setBaseViewsDir(join(process.cwd(), 'views'));
+  beforeEach(async () => {
+    const moduleFixture: TestingModule = await Test.createTestingModule({
+      imports: [AppModule],
+    }).overrideProvider(DATABASE_SOURCE).useValue({}).compile();
+
+    app = moduleFixture.createNestApplication<NestExpressApplication>();
+    app.setBaseViewsDir(join(__dirname, '..', 'views'));
     app.setViewEngine('ejs');
     app.use(expressEjsLayouts);
     app.set('layout', 'layouts/main');
     await app.init();
   });
 
-  afterAll(async () => {
+  afterEach(async () => {
     await app.close();
   });
 
-  it('exibe a tela do Pet Shop', async () => {
-    const resposta = await request(app.getHttpServer()).get('/').expect(200);
-    expect(resposta.text).toContain('Sistema Pet Shop');
+  it('/ (GET)', async () => {
+    await request(app.getHttpServer())
+      .get('/')
+      .expect(200)
+      .expect(/P&amp;M Patinhas/);
   });
 });

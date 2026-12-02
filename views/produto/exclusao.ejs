@@ -1,0 +1,21 @@
+<h3 class="mt-5">Exclusão de Produto</h3>
+
+<div class="alert alert-warning mt-3">
+    Deseja realmente excluir o registro abaixo? Esta ação não pode ser desfeita.
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Nome</dt>
+    <dd class="col-sm-9"><%= produto.nome %></dd>
+    <dt class="col-sm-3">Categoria</dt>
+    <dd class="col-sm-9"><%= produto.categoria?.nome || '-' %></dd>
+    <dt class="col-sm-3">Preço</dt>
+    <dd class="col-sm-9"><%= moneyFormat(Number(produto.preco)) %></dd>
+    <dt class="col-sm-3">Estoque</dt>
+    <dd class="col-sm-9"><%= produto.estoque %></dd>
+</dl>
+
+<form action="/produtos/<%= produto.id %>/exclusao" method="post">
+    <button type="submit" class="btn btn-danger">Confirmar exclusão</button>
+    <a href="/produtos" class="btn btn-secondary">Cancelar</a>
+</form>

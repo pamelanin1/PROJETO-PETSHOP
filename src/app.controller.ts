@@ -1,10 +1,15 @@
 import { Controller, Get, Render } from '@nestjs/common';
+import { AppService } from './app.service';
 
 @Controller()
 export class AppController {
-  @Get()
-  @Render('inicial')
-  inicio(): object {
-    return { titulo: 'Início | Pet Shop' };
-  }
+    constructor(private readonly appService: AppService) {}
+
+    @Get()
+    @Render('inicial')
+    getHello(): object {
+        return {
+            titulo: 'Início',
+        };
+    }
 }

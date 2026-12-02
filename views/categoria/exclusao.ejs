@@ -1,0 +1,23 @@
+<h3 class="mt-5">Exclusão de Categoria</h3>
+
+<div class="alert alert-warning mt-3">
+    Deseja realmente excluir o registro abaixo? Esta ação não pode ser desfeita.
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Nome</dt>
+    <dd class="col-sm-9"><%= categoria.nome %></dd>
+    <dt class="col-sm-3">Descrição</dt>
+    <dd class="col-sm-9"><%= categoria.descricao %></dd>
+</dl>
+
+<% if (possuiProdutos) { %>
+    <div class="alert alert-warning">A categoria possui produtos cadastrados. Transfira ou exclua os produtos antes.</div>
+    <a href="/categorias" class="btn btn-secondary">Voltar</a>
+<% } else { %>
+<form action="/categorias/<%= categoria.categoriaID %>/exclusao" method="post">
+    <button type="submit" class="btn btn-danger">Confirmar exclusão</button>
+    <a href="/categorias" class="btn btn-secondary">Cancelar</a>
+</form>
+
+<% } %>

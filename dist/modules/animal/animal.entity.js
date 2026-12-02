@@ -25,7 +25,7 @@ let Animal = class Animal extends typeorm_1.BaseEntity {
 };
 exports.Animal = Animal;
 __decorate([
-    (0, typeorm_1.PrimaryGeneratedColumn)(),
+    (0, typeorm_1.PrimaryGeneratedColumn)({ name: 'animalID' }),
     __metadata("design:type", Number)
 ], Animal.prototype, "id", void 0);
 __decorate([
@@ -53,16 +53,16 @@ __decorate([
     __metadata("design:type", Number)
 ], Animal.prototype, "idade", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ type: 'int', name: 'FK_clienteID', nullable: true }),
-    __metadata("design:type", Object)
+    (0, typeorm_1.Column)({ type: 'int', name: 'FK_clienteID', nullable: false }),
+    __metadata("design:type", Number)
 ], Animal.prototype, "FK_clienteID", void 0);
 __decorate([
     (0, typeorm_1.ManyToOne)(() => cliente_entity_1.Cliente, (cliente) => cliente.animais, {
-        nullable: true,
-        onDelete: 'SET NULL',
+        nullable: false,
+        onDelete: 'RESTRICT',
     }),
     (0, typeorm_1.JoinColumn)({ name: 'FK_clienteID', referencedColumnName: 'clienteID' }),
-    __metadata("design:type", Object)
+    __metadata("design:type", cliente_entity_1.Cliente)
 ], Animal.prototype, "cliente", void 0);
 exports.Animal = Animal = __decorate([
     (0, typeorm_1.Entity)('animal')

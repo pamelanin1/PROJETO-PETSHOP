@@ -20,8 +20,14 @@ export const databaseProviders = [
         password: configService.get<string>('DB_PASSWORD', 'root'),
         database: configService.get<string>('DB_NAME', 'petshop'),
         entities: [__dirname + '/../../**/*.entity{.ts,.js}'],
-        synchronize: toBoolean(configService.get<string>('DB_SYNCHRONIZE', 'false'), false),
-        logging: toBoolean(configService.get<string>('DB_LOGGING', 'true'), true),
+        synchronize: toBoolean(
+          configService.get<string>('DB_SYNCHRONIZE', 'true'),
+          false,
+        ),
+        logging: toBoolean(
+          configService.get<string>('DB_LOGGING', 'false'),
+          false,
+        ),
       });
 
       return dataSource.initialize();

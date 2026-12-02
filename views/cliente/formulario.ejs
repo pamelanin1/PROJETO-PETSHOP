@@ -1,25 +1,86 @@
-<div class="py-5" style="max-width:720px">
-  <h1 class="h2 mb-2">Cadastrar cliente</h1>
-  <p class="text-body-secondary mb-4">Depois do cadastro, você poderá selecionar este cliente como dono de um animal.</p>
-  <% if (erro) { %><div class="alert alert-danger" role="alert"><%= erro %></div><% } %>
-  <form method="post" action="/clientes/novo">
-    <div class="mb-3">
-      <label for="nome" class="form-label">Nome</label>
-      <input id="nome" name="nome" class="form-control" maxlength="100" required value="<%= cliente.nome || '' %>">
+<% const erros = validationErrors(locals.errors); %>
+<% const cliente = locals.cliente || {} %>
+
+<h3 class="mt-5">
+    <% if (cliente?.clienteID) { %>
+        Atualização do
+    <% } else { %>
+        Novo
+    <% } %>
+    Cliente
+</h3>
+
+<form action="<%= cliente?.clienteID ? `/clientes/${cliente.clienteID}/atualizacao` : '/clientes/novo' %>" method="post">
+
+    <% if (erros.all.length) { %>
+        <div class="alert alert-danger">
+            <h6>Não foi possível salvar o cliente</h6>
+            <ul>
+                <% erros.all.forEach(mensagem => { %>
+                    <li><%= mensagem %></li>
+                <% }) %>
+            </ul>
+        </div>
+    <% } %>
+
+    <div class="form-group mb-3">
+        <label for="nome" class="form-label">Nome</label>
+        <input type="text" class="form-control" name="nome" id="nome" value="<%= cliente?.nome %>">
+        <% if (erros.has('nome')) { %>
+            <div class="invalid-feedback d-block">
+                <ul>
+                    <% erros.get('nome').forEach(mensagem => { %>
+                        <li><small><%= mensagem %></small></li>
+                    <% }) %>
+                </ul>
+            </div>
+        <% } %>
     </div>
-    <div class="mb-3">
-      <label for="telefone" class="form-label">Telefone</label>
-      <input id="telefone" name="telefone" class="form-control" maxlength="20" value="<%= cliente.telefone || '' %>">
+
+    <div class="form-group mb-3">
+        <label for="telefone" class="form-label">Telefone</label>
+        <input type="text" class="form-control" name="telefone" id="telefone" value="<%= cliente?.telefone %>">
+        <% if (erros.has('telefone')) { %>
+            <div class="invalid-feedback d-block">
+                <ul>
+                    <% erros.get('telefone').forEach(mensagem => { %>
+                        <li><small><%= mensagem %></small></li>
+                    <% }) %>
+                </ul>
+            </div>
+        <% } %>
     </div>
-    <div class="mb-3">
-      <label for="cpf" class="form-label">CPF</label>
-      <input id="cpf" name="cpf" class="form-control" maxlength="14" required placeholder="000.000.000-00" value="<%= cliente.cpf || '' %>">
+
+    <div class="form-group mb-3">
+        <label for="cpf" class="form-label">CPF</label>
+        <input type="text" class="form-control" name="cpf" id="cpf" value="<%= cliente?.cpf %>">
+        <% if (erros.has('cpf')) { %>
+            <div class="invalid-feedback d-block">
+                <ul>
+                    <% erros.get('cpf').forEach(mensagem => { %>
+                        <li><small><%= mensagem %></small></li>
+                    <% }) %>
+                </ul>
+            </div>
+        <% } %>
     </div>
-    <div class="mb-4">
-      <label for="endereco" class="form-label">Endereço</label>
-      <input id="endereco" name="endereco" class="form-control" maxlength="255" value="<%= cliente.endereco || '' %>">
+
+    <div class="form-group mb-3">
+        <label for="endereco" class="form-label">Endereço</label>
+        <input type="text" class="form-control" name="endereco" id="endereco" value="<%= cliente?.endereco %>">
+        <% if (erros.has('endereco')) { %>
+            <div class="invalid-feedback d-block">
+                <ul>
+                    <% erros.get('endereco').forEach(mensagem => { %>
+                        <li><small><%= mensagem %></small></li>
+                    <% }) %>
+                </ul>
+            </div>
+        <% } %>
     </div>
-    <button type="submit" class="btn btn-success">Salvar cliente</button>
-    <a href="/clientes" class="btn btn-outline-secondary">Cancelar</a>
-  </form>
-</div>
+
+    <div class="form-group mb-3">
+        <button type="submit" class="btn btn-primary mr-2">Salvar Cliente</button>
+        <a href="/clientes" class="btn btn-warning">Cancelar</a>
+    </div>
+</form>

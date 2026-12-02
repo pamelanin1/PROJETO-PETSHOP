@@ -22,8 +22,8 @@ exports.databaseProviders = [
                 password: configService.get('DB_PASSWORD', 'root'),
                 database: configService.get('DB_NAME', 'petshop'),
                 entities: [__dirname + '/../../**/*.entity{.ts,.js}'],
-                synchronize: toBoolean(configService.get('DB_SYNCHRONIZE', 'false'), false),
-                logging: toBoolean(configService.get('DB_LOGGING', 'true'), true),
+                synchronize: toBoolean(configService.get('DB_SYNCHRONIZE', 'true'), false),
+                logging: toBoolean(configService.get('DB_LOGGING', 'false'), false),
             });
             return dataSource.initialize();
         },

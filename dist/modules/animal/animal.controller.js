@@ -15,40 +15,42 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.AnimalController = void 0;
 const common_1 = require("@nestjs/common");
 const animal_service_1 = require("./animal.service");
-const cliente_service_1 = require("../cliente/cliente.service");
 const create_animal_dto_1 = require("./dtos/create-animal.dto");
+const nest_validation_view_1 = require("nest-validation-view");
 let AnimalController = class AnimalController {
     animalService;
-    clienteService;
-    constructor(animalService, clienteService) {
+    constructor(animalService) {
         this.animalService = animalService;
-        this.clienteService = clienteService;
     }
-    async listar() {
-        const animais = await this.animalService.findAll();
-        return { titulo: 'Animais', animais };
+    async getAll() {
+        let animais = await this.animalService.findAll();
+        return { listaAnimais: animais };
     }
-    async novo() {
-        const clientes = await this.clienteService.findAllByName();
-        return { titulo: 'Cadastrar animal', animal: {}, clientes, erro: null };
+    async formularioNovo() {
+        return {};
     }
-    async cadastrar(dados, resposta) {
-        try {
-            await this.animalService.create(dados);
-            resposta.redirect('/animais');
+    async formularioNovoSalvar(dados) {
+        await this.animalService.create(dados);
+    }
+    async formularioAtualizacao(id) {
+        const animal = await this.animalService.findOne(id);
+        if (!animal) {
+            throw new common_1.NotFoundException('Animal não encontrado');
         }
-        catch (erro) {
-            if (erro instanceof common_1.NotFoundException) {
-                resposta.status(400).render('animal/formulario', {
-                    titulo: 'Cadastrar animal',
-                    animal: dados,
-                    clientes: await this.clienteService.findAllByName(),
-                    erro: 'O dono selecionado não foi encontrado. Cadastre ou selecione outro cliente.',
-                });
-                return;
-            }
-            throw erro;
+        return { animal };
+    }
+    async formularioAtualizacaoSalvar(id, dados) {
+        await this.animalService.update(id, dados);
+    }
+    async confirmarExclusao(id) {
+        const animal = await this.animalService.findOne(id);
+        if (!animal) {
+            throw new common_1.NotFoundException('Animal não encontrado');
         }
+        return { animal };
+    }
+    async excluir(id) {
+        await this.animalService.remove(id);
     }
 };
 exports.AnimalController = AnimalController;
@@ -58,25 +60,70 @@ __decorate([
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", Promise)
-], AnimalController.prototype, "listar", null);
+], AnimalController.prototype, "getAll", null);
 __decorate([
     (0, common_1.Get)('novo'),
     (0, common_1.Render)('animal/formulario'),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", Promise)
-], AnimalController.prototype, "novo", null);
+], AnimalController.prototype, "formularioNovo", null);
 __decorate([
     (0, common_1.Post)('novo'),
+    (0, common_1.Redirect)('/animais'),
+    (0, nest_validation_view_1.ValidationView)('animal/formulario', ({ request, errors }) => {
+        return {
+            animal: request.body,
+            errors
+        };
+    }),
     __param(0, (0, common_1.Body)()),
-    __param(1, (0, common_1.Res)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [create_animal_dto_1.CreateAnimalDto, Object]),
+    __metadata("design:paramtypes", [create_animal_dto_1.CreateAnimalDto]),
     __metadata("design:returntype", Promise)
-], AnimalController.prototype, "cadastrar", null);
+], AnimalController.prototype, "formularioNovoSalvar", null);
+__decorate([
+    (0, common_1.Get)(':id/atualizacao'),
+    (0, common_1.Render)('animal/formulario'),
+    __param(0, (0, common_1.Param)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", Promise)
+], AnimalController.prototype, "formularioAtualizacao", null);
+__decorate([
+    (0, common_1.Post)(':id/atualizacao'),
+    (0, common_1.Redirect)('/animais'),
+    (0, nest_validation_view_1.ValidationView)('animal/formulario', ({ request, errors }) => {
+        const { params, body } = request;
+        return {
+            animal: { ...body, id: params.id },
+            errors
+        };
+    }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, create_animal_dto_1.CreateAnimalDto]),
+    __metadata("design:returntype", Promise)
+], AnimalController.prototype, "formularioAtualizacaoSalvar", null);
+__decorate([
+    (0, common_1.Get)(':id/exclusao'),
+    (0, common_1.Render)('animal/exclusao'),
+    __param(0, (0, common_1.Param)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", Promise)
+], AnimalController.prototype, "confirmarExclusao", null);
+__decorate([
+    (0, common_1.Post)(':id/exclusao'),
+    (0, common_1.Redirect)('/animais'),
+    __param(0, (0, common_1.Param)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", Promise)
+], AnimalController.prototype, "excluir", null);
 exports.AnimalController = AnimalController = __decorate([
     (0, common_1.Controller)('animais'),
-    __metadata("design:paramtypes", [animal_service_1.AnimalService,
-        cliente_service_1.ClienteService])
+    __metadata("design:paramtypes", [animal_service_1.AnimalService])
 ], AnimalController);
 //# sourceMappingURL=animal.controller.js.map

@@ -1,0 +1,26 @@
+<h3 class="mt-5">Exclusão de Cliente</h3>
+
+<div class="alert alert-warning mt-3">
+    Deseja realmente excluir o registro abaixo? Esta ação não pode ser desfeita.
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Nome</dt>
+    <dd class="col-sm-9"><%= cliente.nome %></dd>
+    <dt class="col-sm-3">Telefone</dt>
+    <dd class="col-sm-9"><%= cliente.telefone %></dd>
+    <dt class="col-sm-3">CPF</dt>
+    <dd class="col-sm-9"><%= cliente.cpf %></dd>
+    <dt class="col-sm-3">Endereço</dt>
+    <dd class="col-sm-9"><%= cliente.endereco %></dd>
+</dl>
+
+<% if (possuiAnimais) { %>
+    <div class="alert alert-danger">Este cliente possui animais cadastrados. Transfira ou exclua os animais antes de excluir o cliente.</div>
+    <a href="/clientes" class="btn btn-secondary">Voltar</a>
+<% } else { %>
+<form action="/clientes/<%= cliente.clienteID %>/exclusao" method="post">
+    <button type="submit" class="btn btn-danger">Confirmar exclusão</button>
+    <a href="/clientes" class="btn btn-secondary">Cancelar</a>
+</form>
+<% } %>

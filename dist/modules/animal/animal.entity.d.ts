@@ -8,6 +8,6 @@ export declare class Animal extends BaseEntity {
     especie: string;
     sexo: string;
     idade: number;
-    FK_clienteID: number | null;
-    cliente: Cliente | null;
+    FK_clienteID: number;
+    cliente: Cliente;
 }

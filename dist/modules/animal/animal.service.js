@@ -13,28 +13,53 @@ exports.AnimalService = void 0;
 const common_1 = require("@nestjs/common");
 const animal_entity_1 = require("./animal.entity");
 const cliente_service_1 = require("../cliente/cliente.service");
+const nest_validation_view_1 = require("nest-validation-view");
 let AnimalService = class AnimalService {
     clienteService;
     constructor(clienteService) {
         this.clienteService = clienteService;
     }
+    async buscarCliente(id) {
+        const cliente = await this.clienteService.findOne(id);
+        if (!cliente) {
+            throw new common_1.BadRequestException((0, nest_validation_view_1.buildValidationErrorPayload)([{
+                    property: 'clienteID',
+                    constraints: { exists: 'Selecione um cliente cadastrado.' },
+                }]));
+        }
+        return cliente;
+    }
     async findAll() {
-        return animal_entity_1.Animal.find({ relations: { cliente: true }, order: { id: 'DESC' } });
+        let animais = await animal_entity_1.Animal.find({ relations: { cliente: true } });
+        return animais;
+    }
+    async findOne(_id) {
+        return animal_entity_1.Animal.findOne({
+            where: { id: _id },
+            relations: { cliente: true }
+        });
     }
     async create(dados) {
-        const cliente = await this.clienteService.findOne(dados.clienteID);
-        if (!cliente) {
-            throw new common_1.NotFoundException('O cliente selecionado não existe.');
-        }
-        const animal = new animal_entity_1.Animal();
-        animal.nome = dados.nome.trim();
-        animal.raca = dados.raca.trim();
-        animal.porte = dados.porte;
-        animal.especie = dados.especie.trim();
-        animal.sexo = dados.sexo;
-        animal.idade = dados.idade;
-        animal.cliente = cliente;
+        const { clienteID, ...campos } = dados;
+        const cliente = await this.buscarCliente(clienteID);
+        const animal = animal_entity_1.Animal.create({ ...campos, FK_clienteID: clienteID, cliente });
         return animal.save();
+    }
+    async update(id, dados) {
+        const animal = await this.findOne(id);
+        if (!animal)
+            return null;
+        const { clienteID, ...campos } = dados;
+        const cliente = await this.buscarCliente(clienteID);
+        Object.assign(animal, { ...campos, FK_clienteID: clienteID, cliente });
+        return animal.save();
+    }
+    async remove(id) {
+        const animal = await this.findOne(id);
+        if (!animal)
+            return false;
+        await animal.remove();
+        return true;
     }
 };
 exports.AnimalService = AnimalService;

@@ -1,0 +1,58 @@
+<% const erros = validationErrors(locals.errors); %>
+<% const categoria = locals.categoria || {} %>
+
+<h3 class="mt-5">
+    <% if (categoria?.categoriaID) { %>
+        Atualização da
+    <% } else { %>
+        Nova
+    <% } %>
+    Categoria
+</h3>
+
+<form action="<%= categoria?.categoriaID ? `/categorias/${categoria.categoriaID}/atualizacao` : '/categorias/novo' %>" method="post">
+
+    <% if (erros.all.length) { %>
+        <div class="alert alert-danger">
+            <h6>Não foi possível salvar a categoria</h6>
+            <ul>
+                <% erros.all.forEach(mensagem => { %>
+                    <li><%= mensagem %></li>
+                <% }) %>
+            </ul>
+        </div>
+    <% } %>
+
+    <div class="form-group mb-3">
+        <label for="nome" class="form-label">Nome</label>
+        <input type="text" class="form-control" name="nome" id="nome" value="<%= categoria?.nome %>">
+        <% if (erros.has('nome')) { %>
+            <div class="invalid-feedback d-block">
+                <ul>
+                    <% erros.get('nome').forEach(mensagem => { %>
+                        <li><small><%= mensagem %></small></li>
+                    <% }) %>
+                </ul>
+            </div>
+        <% } %>
+    </div>
+
+    <div class="form-group mb-3">
+        <label for="descricao" class="form-label">Descrição</label>
+        <textarea class="form-control" name="descricao" id="descricao" cols="30" rows="5"><%= categoria?.descricao %></textarea>
+        <% if (erros.has('descricao')) { %>
+            <div class="invalid-feedback d-block">
+                <ul>
+                    <% erros.get('descricao').forEach(mensagem => { %>
+                        <li><small><%= mensagem %></small></li>
+                    <% }) %>
+                </ul>
+            </div>
+        <% } %>
+    </div>
+
+    <div class="form-group mb-3">
+        <button type="submit" class="btn btn-primary mr-2">Salvar Categoria</button>
+        <a href="/categorias" class="btn btn-warning">Cancelar</a>
+    </div>
+</form>

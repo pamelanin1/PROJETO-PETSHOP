@@ -1,65 +1,150 @@
-<div class="py-5" style="max-width:720px">
-  <h1 class="h2 mb-2">Cadastrar animal</h1>
-  <p class="text-body-secondary mb-4">Selecione o cliente dono do animal para criar o vínculo.</p>
-  <% if (erro) { %><div class="alert alert-danger" role="alert"><%= erro %></div><% } %>
-  <% if (!clientes.length) { %>
-    <div class="alert alert-warning">
-      Você precisa cadastrar um cliente antes de cadastrar um animal.
-      <a href="/clientes/novo" class="alert-link">Cadastrar cliente</a>
-    </div>
-  <% } else { %>
-    <form method="post" action="/animais/novo">
-      <div class="mb-3">
+<% const erros = validationErrors(locals.errors); %>
+<% const animal = locals.animal || {} %>
+
+<h3 class="mt-5">
+    <% if (animal?.id) { %>
+        Atualização do
+    <% } else { %>
+        Novo
+    <% } %>
+    Animal
+</h3>
+
+<form action="<%= animal?.id ? `/animais/${animal.id}/atualizacao` : '/animais/novo' %>" method="post">
+
+    <% if (erros.all.length) { %>
+        <div class="alert alert-danger">
+            <h6>Não foi possível salvar o animal</h6>
+            <ul>
+                <% erros.all.forEach(mensagem => { %>
+                    <li><%= mensagem %></li>
+                <% }) %>
+            </ul>
+        </div>
+    <% } %>
+
+    <% const clientes = locals.clientes || []; %>
+    <% if (!clientes.length) { %>
+        <div class="alert alert-warning">Cadastre um cliente antes de cadastrar um animal.
+            <a href="/clientes/novo" class="alert-link">Cadastrar cliente</a>
+        </div>
+    <% } %>
+
+    <div class="form-group mb-3">
         <label for="nome" class="form-label">Nome</label>
-        <input id="nome" name="nome" class="form-control" maxlength="100" required value="<%= animal.nome || '' %>">
-      </div>
-      <div class="mb-3">
+        <input type="text" class="form-control" name="nome" id="nome" value="<%= animal?.nome %>">
+        <% if (erros.has('nome')) { %>
+            <div class="invalid-feedback d-block">
+                <ul>
+                    <% erros.get('nome').forEach(mensagem => { %>
+                        <li><small><%= mensagem %></small></li>
+                    <% }) %>
+                </ul>
+            </div>
+        <% } %>
+    </div>
+
+    <div class="form-group mb-3">
         <label for="raca" class="form-label">Raça</label>
-        <input id="raca" name="raca" class="form-control" maxlength="100" required value="<%= animal.raca || '' %>">
-      </div>
-      <div class="row">
-        <div class="col-md-6 mb-3">
-          <label for="porte" class="form-label">Porte</label>
-          <select id="porte" name="porte" class="form-select" required>
+        <input type="text" class="form-control" name="raca" id="raca" value="<%= animal?.raca %>">
+        <% if (erros.has('raca')) { %>
+            <div class="invalid-feedback d-block">
+                <ul>
+                    <% erros.get('raca').forEach(mensagem => { %>
+                        <li><small><%= mensagem %></small></li>
+                    <% }) %>
+                </ul>
+            </div>
+        <% } %>
+    </div>
+
+    <div class="form-group mb-3">
+        <label for="porte" class="form-label">Porte</label>
+        <select name="porte" id="porte" class="form-select">
             <option value="">Selecione</option>
             <% ['Pequeno', 'Médio', 'Grande'].forEach(valor => { %>
-              <option value="<%= valor %>" <%= animal.porte === valor ? 'selected' : '' %>><%= valor %></option>
+                <option value="<%= valor %>" <%= animal.porte === valor ? 'selected' : '' %>><%= valor %></option>
             <% }) %>
-          </select>
-        </div>
-        <div class="col-md-6 mb-3">
-          <label for="especie" class="form-label">Espécie</label>
-          <input id="especie" name="especie" class="form-control" placeholder="Ex.: Gato, Cachorro" maxlength="50" required value="<%= animal.especie || '' %>">
-        </div>
-      </div>
-      <div class="row">
-        <div class="col-md-6 mb-3">
-          <label for="sexo" class="form-label">Sexo</label>
-          <select id="sexo" name="sexo" class="form-select" required>
+        </select>
+        <% if (erros.has('porte')) { %>
+            <div class="invalid-feedback d-block">
+                <ul>
+                    <% erros.get('porte').forEach(mensagem => { %>
+                        <li><small><%= mensagem %></small></li>
+                    <% }) %>
+                </ul>
+            </div>
+        <% } %>
+    </div>
+
+    <div class="form-group mb-3">
+        <label for="especie" class="form-label">Espécie</label>
+        <input type="text" class="form-control" name="especie" id="especie" value="<%= animal?.especie %>">
+        <% if (erros.has('especie')) { %>
+            <div class="invalid-feedback d-block">
+                <ul>
+                    <% erros.get('especie').forEach(mensagem => { %>
+                        <li><small><%= mensagem %></small></li>
+                    <% }) %>
+                </ul>
+            </div>
+        <% } %>
+    </div>
+
+    <div class="form-group mb-3">
+        <label for="sexo" class="form-label">Sexo</label>
+        <select name="sexo" id="sexo" class="form-select">
             <option value="">Selecione</option>
             <% ['Macho', 'Fêmea'].forEach(valor => { %>
-              <option value="<%= valor %>" <%= animal.sexo === valor ? 'selected' : '' %>><%= valor %></option>
+                <option value="<%= valor %>" <%= animal.sexo === valor ? 'selected' : '' %>><%= valor %></option>
             <% }) %>
-          </select>
-        </div>
-        <div class="col-md-6 mb-3">
-          <label for="idade" class="form-label">Idade (anos)</label>
-          <input id="idade" name="idade" class="form-control" type="number" min="0" step="1" required value="<%= animal.idade ?? '' %>">
-        </div>
-      </div>
-      <div class="mb-4">
-        <label for="clienteID" class="form-label">Dono do animal</label>
-        <select id="clienteID" name="clienteID" class="form-select" required>
-          <option value="">Selecione um cliente</option>
-          <% clientes.forEach(cliente => { %>
-            <option value="<%= cliente.clienteID %>" <%= Number(animal.clienteID) === cliente.clienteID ? 'selected' : '' %>>
-              <%= cliente.nome %> (ID: <%= cliente.clienteID %>)
-            </option>
-          <% }) %>
         </select>
-      </div>
-      <button type="submit" class="btn btn-success">Salvar animal</button>
-      <a href="/animais" class="btn btn-outline-secondary">Cancelar</a>
-    </form>
-  <% } %>
-</div>
+        <% if (erros.has('sexo')) { %>
+            <div class="invalid-feedback d-block">
+                <ul>
+                    <% erros.get('sexo').forEach(mensagem => { %>
+                        <li><small><%= mensagem %></small></li>
+                    <% }) %>
+                </ul>
+            </div>
+        <% } %>
+    </div>
+
+    <div class="form-group mb-3">
+        <label for="idade" class="form-label">Idade</label>
+        <input type="number" class="form-control" name="idade" id="idade" value="<%= animal?.idade %>" min="0" step="1">
+        <% if (erros.has('idade')) { %>
+            <div class="invalid-feedback d-block">
+                <ul>
+                    <% erros.get('idade').forEach(mensagem => { %>
+                        <li><small><%= mensagem %></small></li>
+                    <% }) %>
+                </ul>
+            </div>
+        <% } %>
+    </div>
+
+    <div class="form-group mb-3">
+        <label for="clienteID" class="form-label">Dono</label>
+        <select name="clienteID" id="clienteID" class="form-select">
+            <option value="">Selecione um cliente</option>
+            <% clientes.forEach(cliente => { %>
+                <option value="<%= cliente.clienteID %>" <%= Number(animal.FK_clienteID ?? animal.clienteID) === cliente.clienteID ? 'selected' : '' %>><%= cliente.nome %></option>
+            <% }) %>
+        </select>
+        <% if (erros.has('clienteID')) { %>
+            <div class="invalid-feedback d-block">
+                <ul>
+                    <% erros.get('clienteID').forEach(mensagem => { %>
+                        <li><small><%= mensagem %></small></li>
+                    <% }) %>
+                </ul>
+            </div>
+        <% } %>
+    </div>
+
+    <div class="form-group mb-3">
+        <button type="submit" class="btn btn-primary mr-2" <%= !clientes.length ? "disabled" : "" %>>Salvar Animal</button>
+        <a href="/animais" class="btn btn-warning">Cancelar</a>
+    </div>
+</form>
